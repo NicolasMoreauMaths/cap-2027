@@ -10,6 +10,7 @@ export async function ouvrirPhotos() {
   const K = await req(table('readonly').getAllKeys()), L = await req(table('readonly').getAll()); K.forEach((k, i) => { U[k] = URL.createObjectURL(L[i]); });
 }
 export async function rangerPhoto(b) { const id = 'p' + Date.now() + Math.random().toString(36).slice(2, 6); await req(table('readwrite').put(b, id)); U[id] = URL.createObjectURL(b); navigator.storage?.persist?.(); return { id }; }
+export async function jeterPhoto(id) { await req(table('readwrite').delete(id)); if (U[id]) URL.revokeObjectURL(U[id]); delete U[id]; }
 export const photoUrl = id => U[id] || '';
 const donner = async (b, nom) => { const f = new File([b], nom, { type: b.type }); if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) return navigator.share({ files: [f] }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
 const enTexte = b => new Promise((ok, non) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = non; r.readAsDataURL(b); });
