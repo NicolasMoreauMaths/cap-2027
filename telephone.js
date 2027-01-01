@@ -18,8 +18,8 @@ export async function sauver(S) { const K = await req(table('readonly').getAllKe
 export async function reprendre(f) { const d = JSON.parse(await f.text()); if (d.cap !== 2027 || !d.moi || !d.sem) throw 0; for (const [k, v] of Object.entries(d.photos || {})) { if (!/^data:image\//.test(v)) continue; const b = await (await fetch(v)).blob(); await req(table('readwrite').put(b, k)); U[k] = URL.createObjectURL(b); } return d; }
 export function agenda(t) { donner(new Blob([t], { type: 'text/calendar' }), 'cap-2027.ics'); }
 /* Claude : avec une photo on passe par le menu Partager ; sinon la question s'ouvre déjà écrite */
-export async function versClaude(t, photo) {
-  const f = photo && new File([photo], 'mon-dessin.jpg', { type: photo.type || 'image/jpeg' });
-  try { if (f && navigator.canShare?.({ files: [f], text: t })) return await navigator.share({ files: [f], text: t }); } catch (e) { if (e.name === 'AbortError') return; }
+export async function versClaude(t, photos = []) {
+  const files = photos.map((b, i) => new File([b], photos.length > 1 ? `feuille-${i + 1}.jpg` : 'mon-dessin.jpg', { type: b.type || 'image/jpeg' }));
+  try { if (files.length && navigator.canShare?.({ files, text: t })) return await navigator.share({ files, text: t }); } catch (e) { if (e.name === 'AbortError') return; }
   navigator.clipboard?.writeText(t).catch(() => {}); window.open('https://claude.ai/new?q=' + encodeURIComponent(t.slice(0, 5000)), '_blank', 'noopener');
 }

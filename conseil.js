@@ -38,10 +38,10 @@ export async function conseiller(type, P, humeur) {
 }
 
 /* Un regard sur un dessin : ce qui marche, la chose à travailler, un petit exercice */
-export async function regarder(photo, semaine, consigne) {
+export async function regarder(photos, semaine, consignes) {
   const s = await claude(); if (!s) return null; const l = await s.limits(); if (!l || !l.images) return null;
-  const r = await s(questionDessin(semaine, consigne), { images: [photo] });
-  return String(r.text || '').slice(0, 1500);
+  const r = await s(questionDessin(semaine, consignes, photos.length), { images: photos });
+  return String(r.text || '').slice(0, 2400);
 }
 
 /* « Je bloque » : la consigne reprise depuis zéro */
@@ -51,5 +51,5 @@ export async function expliquer(p, n, X) {
   return String(r.text || '').replace(/[*#]+/g, '').slice(0, 1600);
 }
 const FIN = ' Réponds en français, tutoie, 130 mots au plus, sans titre ni mise en forme.';
-export const questionDessin = (semaine, consigne) => `Tu es un professeur de dessin bienveillant et exact. Voici le dessin d'un adulte qui ne savait pas dessiner du tout au départ, semaine ${semaine} sur 52 : juge-le à ce niveau, encourage sans flatter. Consigne : « ${consigne} ». Réponds en français, en tutoyant, en trois courts paragraphes sans titre ni mise en forme : ce qui marche vraiment (montre où) ; la seule chose à travailler maintenant, et comment la corriger ; un exercice de cinq minutes. Si l'image n'est pas un dessin, dis-le simplement.`;
+export const questionDessin = (semaine, consignes, nb = 1) => `Tu es un professeur de dessin bienveillant et exact. Voici ${nb > 1 ? `les ${nb} feuilles` : 'une feuille'} d'un adulte qui ne savait pas dessiner du tout au départ, semaine ${semaine} sur 52 : juge à ce niveau, encourage sans flatter. Consignes de la semaine, une par leçon : ${consignes.map((x, i) => `${i + 1}) « ${x} »`).join(' ')}. Devine ${nb > 1 ? 'à laquelle répond chaque feuille' : 'à laquelle répond la feuille'}. Réponds en français, en tutoyant, ${nb > 1 ? 'sans titre ni mise en forme : une ou deux phrases sur chaque feuille, dans l\'ordre, puis trois courts paragraphes' : 'en trois courts paragraphes sans titre ni mise en forme'} : ce qui marche vraiment (montre où) ; la seule chose à travailler maintenant, et comment la corriger ; un exercice de cinq minutes. Si une image n'est pas un dessin, dis-le simplement.`;
 export const questionAide = (p, n, X) => p === 'd' ? `Un adulte qui ne sait pas dessiner du tout suit la semaine ${n} sur 52 d'un programme. Thème : « ${X.titre} ». Séances : ${X.s.join(' / ')}. Il bloque. Explique-lui comment faire en cinq étapes numérotées, très courtes et très concrètes, comme à un vrai débutant, puis dis quel défaut est normal à ce stade.` + FIN : `Un adulte connaît juste les règles des échecs et suit la semaine ${n} sur 52 d'un programme. Thème : « ${X.titre} », conseil : « ${X.mot} ». Il bloque. Explique l'idée avec des mots simples, donne un exemple exact avec des cases (vérifie que la position et les coups sont légaux), puis une question à se poser à chaque coup.` + FIN;
